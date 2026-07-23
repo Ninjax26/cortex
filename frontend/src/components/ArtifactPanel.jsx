@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSelector } from "react-redux";
 import Editor from "@monaco-editor/react";
 import { FiCode } from "react-icons/fi";
@@ -12,9 +12,14 @@ export default function ArtifactPanel() {
   const [collapsed, setCollapsed]   = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [copied, setCopied]         = useState(false);
+  const copyTimerRef = useRef(null);
 
   const { artifacts } = useSelector(state => state.message);
   const artifact = artifacts?.[0];
+
+  useEffect(() => {
+    return () => clearTimeout(copyTimerRef.current);
+  }, []);
 
   if (!artifact) return null;
 
@@ -37,10 +42,16 @@ ${htmlFile?.content || ""}
 </body>
 </html>`;
 
-  const handleCopy = () => {
-    navigator.clipboard.writeText(file?.content || "");
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(file?.content || "");
+      setCopied(true);
+      clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = setTimeout(() => setCopied(false), 2000);
+    } catch (error) {
+      console.error("Failed to copy artifact", error);
+      setCopied(false);
+    }
   };
 
 
