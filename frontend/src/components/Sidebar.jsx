@@ -5,7 +5,6 @@ import api from "../utils/axios";
 import { setUserData } from "../redux/user.slice";
 import { createConversation, getConversations } from "../features/conversation.api";
 import { addConversation, setConversations, setSelectedConversation } from "../redux/conversation.slice";
-import { getMessages } from "../features/message.api";
 import { setArtifacts, setMessages } from "../redux/message.slice";
   import BillingDrawer from "./BillingDrawer";
 
@@ -46,12 +45,11 @@ const [showBilling, setShowBilling] =useState(false);
     setMobileOpen(false);
   };
 
-  const handleSelectConversation = async (conversation) => {
+  const handleSelectConversation = (conversation) => {
     setMobileOpen(false);
+    dispatch(setMessages([]));
+    dispatch(setArtifacts([]));
     dispatch(setSelectedConversation(conversation));
-    const messages = await getMessages(conversation._id);
-    dispatch(setMessages(messages));
-     dispatch(setArtifacts(messages.artifacts));
   };
 
   const PanelIcon = () => (
