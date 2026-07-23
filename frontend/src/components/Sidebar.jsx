@@ -13,7 +13,7 @@ export default function Sidebar() {
   const [hovered, setHovered]     = useState(null);
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
- const [imageError,setImageError]=useState(false)
+ const [failedAvatar,setFailedAvatar]=useState(null)
   const { userData } = useSelector(state => state.user);
   const { conversations, selectedConversation } = useSelector(state => state.conversation);
   const dispatch = useDispatch();
@@ -211,7 +211,7 @@ const [showBilling, setShowBilling] =useState(false);
           <div className="flex items-center gap-2.5 cursor-pointer rounded-xl px-3 py-2.5 hover:bg-white/[0.05] transition-colors duration-150">
             <div className="relative shrink-0">
               {
-  !userData?.avatar || imageError ? (
+  !userData?.avatar || failedAvatar === userData.avatar ? (
     <div className="w-9 h-9 rounded-[10px] bg-white/[0.06] flex items-center justify-center">
       <User size={15} className="text-slate-400" />
     </div>
@@ -220,7 +220,7 @@ const [showBilling, setShowBilling] =useState(false);
       src={userData.avatar}
       alt={userData.name}
       className="w-9 h-9 rounded-[10px] object-cover border-2 border-indigo-500/25"
-      onError={() => setImageError(true)}
+      onError={() => setFailedAvatar(userData.avatar)}
     />
   )
 }
